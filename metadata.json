@@ -1,0 +1,6 @@
+{
+  "name": "Google UI Archive",
+  "description": "An interactive museum and playground showcasing 7 eras of Google UI design languages from Early Classic (1998) to the 2026 AI Energy era.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
