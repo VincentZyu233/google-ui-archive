@@ -954,13 +954,22 @@ export function getResolvedPalette(
   };
 }
 
+export interface TokenExportLocaleOverride {
+  metaphor?: string;
+  motionLabel?: string;
+  appearanceLabel?: string;
+}
+
 export function buildTokenExportCss(
   era: EraProfile,
   seed: DynamicSeedId,
-  dark = false
+  dark = false,
+  override?: TokenExportLocaleOverride
 ): string {
   const p = getResolvedPalette(era, seed, dark);
-  return `/* ${era.name} (${era.years}) — ${era.metaphor} [${dark ? 'Dark' : 'Light'}] */
+  const metaphor = override?.metaphor ?? era.metaphor;
+  const appearance = override?.appearanceLabel ?? (dark ? 'Dark' : 'Light');
+  return `/* ${era.name} (${era.years}) — ${metaphor} [${appearance}] */
 :root {
   --ui-era-bg: ${p.pageBg};
   --ui-era-surface: ${p.surface};
@@ -989,7 +998,8 @@ export function buildTokenExportCss(
 export function buildTokenExportJson(
   era: EraProfile,
   seed: DynamicSeedId,
-  dark = false
+  dark = false,
+  override?: TokenExportLocaleOverride
 ): string {
   const p = getResolvedPalette(era, seed, dark);
   return JSON.stringify(
@@ -998,7 +1008,7 @@ export function buildTokenExportJson(
       name: era.name,
       years: era.years,
       appearance: dark ? 'dark' : 'light',
-      metaphor: era.metaphor,
+      metaphor: override?.metaphor ?? era.metaphor,
       dynamicSeed: era.hasDynamicColor ? seed : null,
       color: {
         background: p.pageBg,
@@ -1023,7 +1033,7 @@ export function buildTokenExportJson(
         fab: era.elevationFab,
       },
       motion: {
-        label: era.motionLabel,
+        label: override?.motionLabel ?? era.motionLabel,
         curve: era.motionCurve,
         duration: era.motionDuration,
       },

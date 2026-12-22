@@ -8,6 +8,7 @@ import {
   EraId,
 } from '../data/eras';
 import { EraWidgetShowcase, SharedWidgetState } from './EraWidgetShowcase';
+import { useI18n } from '../i18n';
 
 interface CompareViewProps {
   leftEraId: EraId;
@@ -34,6 +35,7 @@ export function CompareView({
   onChangeEnergyState,
   onUpdateState,
 }: CompareViewProps) {
+  const { messages, getEraText } = useI18n();
   const [compareMode, setCompareMode] = useState<'split' | 'curtain'>('split');
   const [curtainPct, setCurtainPct] = useState(50);
   const draggingRef = useRef(false);
@@ -41,6 +43,8 @@ export function CompareView({
 
   const leftEra = ERA_MAP[leftEraId];
   const rightEra = ERA_MAP[rightEraId];
+  const leftText = getEraText(leftEra.id);
+  const rightText = getEraText(rightEra.id);
 
   const handleSwap = () => {
     onChangeLeftEra(rightEraId);
@@ -71,13 +75,13 @@ export function CompareView({
   };
 
   const diffRows = [
-    { label: '核心隐喻', left: leftEra.metaphor, right: rightEra.metaphor },
-    { label: '年代跨度', left: leftEra.years, right: rightEra.years },
-    { label: '圆角体系', left: leftEra.radiusLabel, right: rightEra.radiusLabel },
-    { label: '层级与阴影', left: leftEra.elevationLabel, right: rightEra.elevationLabel },
-    { label: '动效曲线', left: leftEra.motionLabel, right: rightEra.motionLabel },
-    { label: '字体特征', left: leftEra.fontLabel, right: rightEra.fontLabel },
-    { label: '图标风格', left: leftEra.iconStyleLabel, right: rightEra.iconStyleLabel },
+    { label: messages.compare.rows.metaphor, left: leftText.metaphor, right: rightText.metaphor },
+    { label: messages.compare.rows.years, left: leftEra.years, right: rightEra.years },
+    { label: messages.compare.rows.radius, left: leftText.radiusLabel, right: rightText.radiusLabel },
+    { label: messages.compare.rows.elevation, left: leftText.elevationLabel, right: rightText.elevationLabel },
+    { label: messages.compare.rows.motion, left: leftText.motionLabel, right: rightText.motionLabel },
+    { label: messages.compare.rows.font, left: leftText.fontLabel, right: rightText.fontLabel },
+    { label: messages.compare.rows.icons, left: leftText.iconStyleLabel, right: rightText.iconStyleLabel },
   ];
 
   return (
@@ -86,16 +90,16 @@ export function CompareView({
       <div className="flex flex-col gap-6 border-b border-slate-200 pb-6 dark:border-slate-800 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-xs text-slate-500 dark:text-slate-400" style={{ fontFamily: 'var(--font-mono)' }}>
-            Side-by-Side Comparator · 状态实时联动
+            {messages.compare.kicker}
           </p>
           <h1
             className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            双风格分屏对比器
+            {messages.compare.title}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-slate-600 dark:text-slate-400">
-            在任一侧输入文字、切换标签页、拨动开关或拖动滑块，另一侧会即时同步响应，直观放大两代设计语言的差异。
+            {messages.compare.description}
           </p>
         </div>
 
@@ -110,7 +114,7 @@ export function CompareView({
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>并排双栏</span>
+            <span>{messages.compare.modeSplit}</span>
           </button>
           <button
             type="button"
@@ -122,7 +126,7 @@ export function CompareView({
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>拖动卷帘</span>
+            <span>{messages.compare.modeCurtain}</span>
           </button>
         </div>
       </div>
@@ -130,7 +134,9 @@ export function CompareView({
       {/* Independent Era Selectors */}
       <div className="mt-6 grid grid-cols-1 items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
         <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
-          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">左侧时代</span>
+          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {messages.compare.leftLabel}
+          </span>
           <select
             value={leftEraId}
             onChange={(e) => onChangeLeftEra(e.target.value as EraId)}
@@ -138,7 +144,7 @@ export function CompareView({
           >
             {ERAS.map((item) => (
               <option key={item.id} value={item.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-                {item.name} ({item.years})
+                {getEraText(item.id).name} ({item.years})
               </option>
             ))}
           </select>
@@ -147,14 +153,16 @@ export function CompareView({
         <button
           type="button"
           onClick={handleSwap}
-          aria-label="交换左右两侧时代"
+          aria-label={messages.compare.swapAria}
           className="mx-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
         </button>
 
         <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
-          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">右侧时代</span>
+          <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {messages.compare.rightLabel}
+          </span>
           <select
             value={rightEraId}
             onChange={(e) => onChangeRightEra(e.target.value as EraId)}
@@ -162,7 +170,7 @@ export function CompareView({
           >
             {ERAS.map((item) => (
               <option key={item.id} value={item.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-                {item.name} ({item.years})
+                {getEraText(item.id).name} ({item.years})
               </option>
             ))}
           </select>
@@ -174,7 +182,7 @@ export function CompareView({
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-stretch">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{leftEra.name}</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">{leftText.name}</span>
               <span className="tabular-nums" style={{ fontFamily: 'var(--font-mono)' }}>
                 {leftEra.years}
               </span>
@@ -193,7 +201,7 @@ export function CompareView({
 
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-slate-900 dark:text-slate-100">{rightEra.name}</span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100">{rightText.name}</span>
               <span className="tabular-nums" style={{ fontFamily: 'var(--font-mono)' }}>
                 {rightEra.years}
               </span>
@@ -214,10 +222,12 @@ export function CompareView({
         <div className="mt-6 flex flex-col gap-3">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
-              左侧：<strong className="text-slate-900 dark:text-slate-100">{leftEra.name}</strong> ({curtainPct}%)
+              {messages.compare.curtainLeft}
+              <strong className="text-slate-900 dark:text-slate-100">{leftText.name}</strong> ({curtainPct}%)
             </span>
             <span>
-              右侧：<strong className="text-slate-900 dark:text-slate-100">{rightEra.name}</strong> ({100 - curtainPct}%)
+              {messages.compare.curtainRight}
+              <strong className="text-slate-900 dark:text-slate-100">{rightText.name}</strong> ({100 - curtainPct}%)
             </span>
           </div>
 
@@ -260,7 +270,7 @@ export function CompareView({
             <button
               type="button"
               role="slider"
-              aria-label="拖动分割线对比左右风格"
+              aria-label={messages.compare.curtainHandleAria}
               aria-valuemin={8}
               aria-valuemax={92}
               aria-valuenow={curtainPct}
@@ -290,15 +300,15 @@ export function CompareView({
           className="text-xl font-semibold text-slate-900 dark:text-slate-100"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          核心参数差异对照
+          {messages.compare.diffTitle}
         </h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <th className="py-3 pr-4 font-medium">维度</th>
-                <th className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">{leftEra.name}</th>
-                <th className="py-3 pl-4 font-semibold text-slate-900 dark:text-slate-100">{rightEra.name}</th>
+                <th className="py-3 pr-4 font-medium">{messages.compare.diffDimension}</th>
+                <th className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">{leftText.name}</th>
+                <th className="py-3 pl-4 font-semibold text-slate-900 dark:text-slate-100">{rightText.name}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">

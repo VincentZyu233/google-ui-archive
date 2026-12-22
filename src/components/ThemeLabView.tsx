@@ -11,6 +11,7 @@ import {
 } from '../data/eras';
 import { EraBadgeGlyph } from './EraGlyphs';
 import { EraWidgetShowcase, SharedWidgetState } from './EraWidgetShowcase';
+import { useI18n } from '../i18n';
 
 interface ThemeLabViewProps {
   era: EraProfile;
@@ -25,11 +26,7 @@ interface ThemeLabViewProps {
   onSendToCompare: (eraId: EraId) => void;
 }
 
-const ENERGY_MODES: { id: EnergyState; label: string; desc: string }[] = [
-  { id: 'idle', label: '静默', desc: '平时克制退居幕后' },
-  { id: 'listening', label: '聆听', desc: '聚焦或语音唤醒' },
-  { id: 'thinking', label: '推理', desc: '流光能量呼吸反馈' },
-];
+const ENERGY_MODE_IDS: EnergyState[] = ['idle', 'listening', 'thinking'];
 
 export function ThemeLabView({
   era,
@@ -43,6 +40,8 @@ export function ThemeLabView({
   onUpdateState,
   onSendToCompare,
 }: ThemeLabViewProps) {
+  const { messages, format, getEraText } = useI18n();
+  const eraText = getEraText(era.id);
   const palette = getResolvedPalette(era, seedColor, shellDark);
   const shellInk = shellDark ? '#F1F5F9' : '#1C1917';
   const shellMuted = shellDark ? '#94A3B8' : '#57534E';
@@ -52,6 +51,8 @@ export function ThemeLabView({
   const currentIdx = ERAS.findIndex((item) => item.id === era.id);
   const prevEra = ERAS[(currentIdx - 1 + ERAS.length) % ERAS.length];
   const nextEra = ERAS[(currentIdx + 1) % ERAS.length];
+  const prevEraText = getEraText(prevEra.id);
+  const nextEraText = getEraText(nextEra.id);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -63,7 +64,7 @@ export function ThemeLabView({
         <div
           className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"
           role="tablist"
-          aria-label="选择 Google UI 时代"
+          aria-label={messages.lab.tablistAria}
         >
           {ERAS.map((item) => {
             const active = item.id === era.id;
@@ -86,7 +87,7 @@ export function ThemeLabView({
                   transitionDuration: era.motionDuration,
                 }}
               >
-                {item.shortName}
+                {getEraText(item.id).shortName}
               </button>
             );
           })}
@@ -96,7 +97,7 @@ export function ThemeLabView({
           <button
             type="button"
             onClick={() => onSelectEra(prevEra.id)}
-            aria-label={`上一代：${prevEra.name}`}
+            aria-label={format(messages.lab.prevEraAria, { name: prevEraText.name })}
             className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-opacity hover:opacity-80"
             style={{ borderColor: shellBorder, color: shellInk }}
           >
@@ -111,7 +112,7 @@ export function ThemeLabView({
           <button
             type="button"
             onClick={() => onSelectEra(nextEra.id)}
-            aria-label={`下一代：${nextEra.name}`}
+            aria-label={format(messages.lab.nextEraAria, { name: nextEraText.name })}
             className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-opacity hover:opacity-80"
             style={{ borderColor: shellBorder, color: shellInk }}
           >
@@ -145,19 +146,19 @@ export function ThemeLabView({
                 textWrap: 'balance',
               }}
             >
-              {era.name}
+              {eraText.name}
             </h1>
             <p
               className="mt-3 text-base font-medium"
               style={{ color: shellAccent }}
             >
-              {era.metaphor}
+              {eraText.metaphor}
             </p>
             <p
               className="mt-4 max-w-xl text-sm leading-relaxed sm:text-[15px]"
               style={{ color: shellMuted }}
             >
-              {era.history}
+              {eraText.history}
             </p>
           </div>
 
@@ -169,10 +170,10 @@ export function ThemeLabView({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold" style={{ color: shellInk }}>
-                  动态取色种子（Wallpaper Seed）
+                  {messages.lab.dynamicSeedTitle}
                 </span>
                 <span className="text-xs" style={{ color: shellMuted }}>
-                  {DYNAMIC_SEEDS[seedColor].label}
+                  {messages.seeds[seedColor]}
                 </span>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
@@ -196,7 +197,7 @@ export function ThemeLabView({
                         style={{ backgroundColor: seed.swatch }}
                         aria-hidden="true"
                       />
-                      <span>{seed.label}</span>
+                      <span>{messages.seeds[seedId]}</span>
                     </button>
                   );
                 })}
@@ -211,20 +212,20 @@ export function ThemeLabView({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold" style={{ color: shellInk }}>
-                  Energy 光感态模拟（本地纯前端）
+                  {messages.lab.energyTitle}
                 </span>
                 <span className="text-xs" style={{ color: shellMuted }}>
-                  {ENERGY_MODES.find((m) => m.id === energyState)?.desc}
+                  {messages.energy[energyState].desc}
                 </span>
               </div>
               <div className="mt-3 flex items-center gap-2">
-                {ENERGY_MODES.map((mode) => {
-                  const active = energyState === mode.id;
+                {ENERGY_MODE_IDS.map((modeId) => {
+                  const active = energyState === modeId;
                   return (
                     <button
-                      key={mode.id}
+                      key={modeId}
                       type="button"
-                      onClick={() => onChangeEnergyState(mode.id)}
+                      onClick={() => onChangeEnergyState(modeId)}
                       className="flex-1 cursor-pointer rounded-full border px-3 py-2 text-xs font-semibold transition-all"
                       style={{
                         borderColor: active ? shellAccent : shellBorder,
@@ -236,7 +237,7 @@ export function ThemeLabView({
                         color: active ? (shellDark ? '#FFFFFF' : '#0B57D0') : shellMuted,
                       }}
                     >
-                      {mode.label}
+                      {messages.energy[modeId].label}
                     </button>
                   );
                 })}
@@ -249,13 +250,13 @@ export function ThemeLabView({
               className="border-y py-5"
               style={{ borderColor: shellBorder }}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <div className="text-xs font-semibold" style={{ color: shellInk }}>
-                    Shape Morphing 弹性形变标本
+                    {messages.lab.morphTitle}
                   </div>
                   <p className="mt-1 text-xs" style={{ color: shellMuted }}>
-                    悬停或按压右侧数字与按钮，体验非对称圆角弹性变形。
+                    {messages.lab.morphDesc}
                   </p>
                 </div>
                 <span
@@ -276,7 +277,7 @@ export function ThemeLabView({
             className="divide-y"
             style={{ borderColor: shellBorder }}
           >
-            {era.principles.map((principle, idx) => (
+            {eraText.principles.map((principle, idx) => (
               <div key={principle.title} className="py-3.5">
                 <dt
                   className="text-sm font-semibold"
@@ -300,7 +301,7 @@ export function ThemeLabView({
               className="mb-2.5 text-xs font-medium"
               style={{ color: shellMuted }}
             >
-              时代色板标本
+              {messages.lab.swatchesTitle}
             </div>
             <div className="grid grid-cols-5 gap-2">
               {palette.swatches.map((sw) => (
@@ -338,7 +339,7 @@ export function ThemeLabView({
               style={{ borderColor: shellBorder, color: shellInk }}
             >
               <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>与另一代并排对比</span>
+              <span>{messages.lab.compareAction}</span>
             </button>
           </div>
         </section>
@@ -346,9 +347,9 @@ export function ThemeLabView({
         {/* Right Interactive Sandbox Column */}
         <section className="lg:col-span-7 flex flex-col gap-4">
           <div className="flex items-center justify-between text-xs" style={{ color: shellMuted }}>
-            <span>实时可交互微件沙盒</span>
+            <span>{messages.lab.sandboxHeader}</span>
             <span className="tabular-nums" style={{ fontFamily: 'var(--font-mono)' }}>
-              {era.motionLabel} · {era.motionDuration}
+              {eraText.motionLabel} · {era.motionDuration}
             </span>
           </div>
 
@@ -369,26 +370,26 @@ export function ThemeLabView({
           >
             <div>
               <div className="text-[11px]" style={{ color: shellMuted }}>
-                圆角体系
+                {messages.lab.specRadius}
               </div>
               <div className="mt-1 text-xs font-semibold" style={{ color: shellInk }}>
-                {era.radiusLabel}
+                {eraText.radiusLabel}
               </div>
             </div>
             <div>
               <div className="text-[11px]" style={{ color: shellMuted }}>
-                层级与投影
+                {messages.lab.specElevation}
               </div>
               <div className="mt-1 text-xs font-semibold" style={{ color: shellInk }}>
-                {era.elevationLabel}
+                {eraText.elevationLabel}
               </div>
             </div>
             <div>
               <div className="text-[11px]" style={{ color: shellMuted }}>
-                图标语言
+                {messages.lab.specIcons}
               </div>
               <div className="mt-1 text-xs font-semibold" style={{ color: shellInk }}>
-                {era.iconStyleLabel}
+                {eraText.iconStyleLabel}
               </div>
             </div>
           </div>

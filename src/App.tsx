@@ -21,6 +21,8 @@ import { SpecMatrixView } from './components/SpecMatrixView';
 import { ExportModal } from './components/ExportModal';
 import { SharedWidgetState } from './components/EraWidgetShowcase';
 import { ThemeMode, ThemeToggleButton } from './components/ThemeToggleButton';
+import { LanguageToggleButton } from './components/LanguageToggleButton';
+import { useI18n } from './i18n';
 
 const INITIAL_WIDGET_STATE: SharedWidgetState = {
   query: '',
@@ -32,14 +34,10 @@ const INITIAL_WIDGET_STATE: SharedWidgetState = {
   fabCount: 0,
 };
 
-const MOBILE_NAV: { id: ViewMode; label: string }[] = [
-  { id: 'lab', label: '实验室' },
-  { id: 'compare', label: '对比器' },
-  { id: 'timeline', label: '时间轴' },
-  { id: 'spec', label: '规范表' },
-];
+const MOBILE_NAV_IDS: ViewMode[] = ['lab', 'compare', 'timeline', 'spec'];
 
 export default function App() {
+  const { messages } = useI18n();
   const [activeView, setActiveView] = usePersistentState<ViewMode>('gui_archive_view', 'lab');
   const [selectedEraId, setSelectedEraId] = usePersistentState<EraId>('gui_archive_era', 'md3');
   const [leftEraId, setLeftEraId] = usePersistentState<EraId>('gui_archive_left', 'md1');
@@ -151,20 +149,28 @@ export default function App() {
 
       {/* Compact Mobile View Switcher */}
       <nav
-        aria-label="移动端视图切换"
+        aria-label={messages.nav.mobileAriaLabel}
         className="flex md:hidden items-center justify-around border-b px-2 py-2"
         style={{
           backgroundColor: resolvedDark ? '#0E1219' : '#FFFFFF',
           borderColor: pageBorder,
         }}
       >
-        {MOBILE_NAV.map((item) => {
-          const active = activeView === item.id;
+        {MOBILE_NAV_IDS.map((id) => {
+          const active = activeView === id;
+          const label =
+            id === 'lab'
+              ? messages.nav.mobileLab
+              : id === 'compare'
+                ? messages.nav.mobileCompare
+                : id === 'timeline'
+                  ? messages.nav.mobileTimeline
+                  : messages.nav.mobileSpec;
           return (
             <button
-              key={item.id}
+              key={id}
               type="button"
-              onClick={() => handleChangeView(item.id)}
+              onClick={() => handleChangeView(id)}
               className="cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
               style={{
                 backgroundColor: active ? accentColor : 'transparent',
@@ -175,7 +181,7 @@ export default function App() {
                     : '#57534E',
               }}
             >
-              {item.label}
+              {label}
             </button>
           );
         })}
@@ -242,31 +248,34 @@ export default function App() {
         }}
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <span>Google UI Archive · 1998—2026 设计语言交互档案馆</span>
-          <div className="flex items-center gap-5 sm:pr-32">
+          <span>{messages.footer.tagline}</span>
+          <div className="flex items-center gap-5 sm:pr-56">
             <button
               type="button"
               onClick={() => handleChangeView('timeline')}
               className="cursor-pointer hover:underline"
             >
-              浏览时间轴
+              {messages.footer.timelineLink}
             </button>
             <button
               type="button"
               onClick={() => handleChangeView('spec')}
               className="cursor-pointer hover:underline"
             >
-              GitHub Pages 部署说明
+              {messages.footer.pagesLink}
             </button>
           </div>
         </div>
       </footer>
 
-      <ThemeToggleButton
-        mode={themeMode}
-        onChangeMode={setThemeMode}
-        resolvedDark={resolvedDark}
-      />
+      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+        <LanguageToggleButton resolvedDark={resolvedDark} />
+        <ThemeToggleButton
+          mode={themeMode}
+          onChangeMode={setThemeMode}
+          resolvedDark={resolvedDark}
+        />
+      </div>
 
       <ExportModal
         open={exportOpen}

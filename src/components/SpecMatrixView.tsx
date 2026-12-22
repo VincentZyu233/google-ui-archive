@@ -1,5 +1,6 @@
 import { Download, ExternalLink } from 'lucide-react';
 import { DynamicSeedId, ERAS, EraId, getResolvedPalette } from '../data/eras';
+import { useI18n } from '../i18n';
 
 interface SpecMatrixViewProps {
   seedColor: DynamicSeedId;
@@ -14,20 +15,22 @@ export function SpecMatrixView({
   onSelectExportEra,
   onOpenInLab,
 }: SpecMatrixViewProps) {
+  const { messages, getEraText } = useI18n();
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <header className="border-b border-stone-200 pb-6 dark:border-slate-800">
         <p className="text-xs text-stone-500 dark:text-slate-400" style={{ fontFamily: 'var(--font-mono)' }}>
-          Design Token Reference Matrix · 1998—2026
+          {messages.spec.kicker}
         </p>
         <h1
           className="mt-2 text-3xl font-semibold tracking-tight text-stone-900 dark:text-slate-100 sm:text-4xl"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          跨代设计规范对照表
+          {messages.spec.title}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-stone-600 dark:text-slate-400">
-          横向检视全部 7 代 Google 设计语言在色彩、圆角、投影、动效与图标上的演变参数，点击任意一行可直接导出 CSS 变量或 JSON Token。
+          {messages.spec.description}
         </p>
       </header>
 
@@ -35,19 +38,20 @@ export function SpecMatrixView({
         <table className="w-full min-w-[960px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-stone-300 text-stone-500 dark:border-slate-700 dark:text-slate-400">
-              <th className="py-3 pr-4 font-medium">时代</th>
-              <th className="py-3 px-3 font-medium">年份</th>
-              <th className="py-3 px-3 font-medium">核心隐喻</th>
-              <th className="py-3 px-3 font-medium">色板</th>
-              <th className="py-3 px-3 font-medium">按钮 / 卡片圆角</th>
-              <th className="py-3 px-3 font-medium">层级与投影</th>
-              <th className="py-3 px-3 font-medium">动效时长与缓动</th>
-              <th className="py-3 pl-3 text-right font-medium">操作</th>
+              <th className="py-3 pr-4 font-medium">{messages.spec.colEra}</th>
+              <th className="py-3 px-3 font-medium">{messages.spec.colYears}</th>
+              <th className="py-3 px-3 font-medium">{messages.spec.colMetaphor}</th>
+              <th className="py-3 px-3 font-medium">{messages.spec.colPalette}</th>
+              <th className="py-3 px-3 font-medium">{messages.spec.colRadius}</th>
+              <th className="py-3 px-3 font-medium">{messages.spec.colElevation}</th>
+              <th className="py-3 px-3 font-medium">{messages.spec.colMotion}</th>
+              <th className="py-3 pl-3 text-right font-medium">{messages.spec.colAction}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-200 dark:divide-slate-800">
             {ERAS.map((era) => {
               const p = getResolvedPalette(era, seedColor, darkMode);
+              const eraText = getEraText(era.id);
               return (
                 <tr key={era.id} className="transition-colors hover:bg-stone-50 dark:hover:bg-slate-900/70">
                   <td className="py-4 pr-4">
@@ -56,7 +60,7 @@ export function SpecMatrixView({
                       onClick={() => onOpenInLab(era.id)}
                       className="cursor-pointer text-left text-sm font-semibold text-stone-900 hover:underline dark:text-slate-100"
                     >
-                      {era.name}
+                      {eraText.name}
                     </button>
                   </td>
                   <td
@@ -65,7 +69,7 @@ export function SpecMatrixView({
                   >
                     {era.years}
                   </td>
-                  <td className="py-4 px-3 text-stone-700 dark:text-slate-300">{era.metaphor}</td>
+                  <td className="py-4 px-3 text-stone-700 dark:text-slate-300">{eraText.metaphor}</td>
                   <td className="py-4 px-3">
                     <div className="flex items-center gap-1">
                       {p.swatches.slice(0, 4).map((sw) => (
@@ -84,12 +88,12 @@ export function SpecMatrixView({
                   >
                     {era.radiusButton} / {era.radiusCard}
                   </td>
-                  <td className="py-4 px-3 text-stone-700 dark:text-slate-300">{era.elevationLabel}</td>
+                  <td className="py-4 px-3 text-stone-700 dark:text-slate-300">{eraText.elevationLabel}</td>
                   <td
                     className="py-4 px-3 text-stone-700 tabular-nums dark:text-slate-300"
                     style={{ fontFamily: 'var(--font-mono)' }}
                   >
-                    {era.motionDuration} · {era.motionLabel}
+                    {era.motionDuration} · {eraText.motionLabel}
                   </td>
                   <td className="py-4 pl-3 text-right">
                     <button
@@ -98,7 +102,7 @@ export function SpecMatrixView({
                       className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-300 px-3 py-1.5 font-semibold text-stone-800 transition-colors hover:bg-stone-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       <Download className="h-3 w-3" aria-hidden="true" />
-                      <span>导出</span>
+                      <span>{messages.common.export}</span>
                     </button>
                   </td>
                 </tr>
@@ -115,7 +119,7 @@ export function SpecMatrixView({
             className="text-xl font-semibold text-stone-900 dark:text-slate-100"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            GitHub Pages 自动部署说明
+            {messages.spec.deployTitle}
           </h2>
           <a
             href="https://pages.github.com/"
@@ -123,28 +127,28 @@ export function SpecMatrixView({
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-stone-900 dark:text-slate-400 dark:hover:text-slate-100"
           >
-            <span>查看 GitHub Pages 文档</span>
+            <span>{messages.spec.deployDocs}</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3 text-xs leading-relaxed text-stone-600 dark:text-slate-400">
           <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
-            <div className="font-semibold text-stone-900 dark:text-slate-100">01. 已内置相对路径与工作流</div>
-            <p className="mt-1.5">
-              构建配置已设置相对路径（base: &apos;./&apos;），并附带自动部署工作流（.github/workflows/deploy-pages.yml）。
-            </p>
+            <div className="font-semibold text-stone-900 dark:text-slate-100">
+              {messages.spec.deploySteps.step1Title}
+            </div>
+            <p className="mt-1.5">{messages.spec.deploySteps.step1Body}</p>
           </div>
           <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
-            <div className="font-semibold text-stone-900 dark:text-slate-100">02. 启用一次 Pages Source</div>
-            <p className="mt-1.5">
-              同步代码至你的 GitHub 仓库后，进入 Settings → Pages，将 Build and deployment Source 改为 GitHub Actions。
-            </p>
+            <div className="font-semibold text-stone-900 dark:text-slate-100">
+              {messages.spec.deploySteps.step2Title}
+            </div>
+            <p className="mt-1.5">{messages.spec.deploySteps.step2Body}</p>
           </div>
           <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
-            <div className="font-semibold text-stone-900 dark:text-slate-100">03. 推送即自动上线</div>
-            <p className="mt-1.5">
-              此后每次推送到 main 分支，工作流都会自动构建静态产物并发布至你的 github.io 子域名。
-            </p>
+            <div className="font-semibold text-stone-900 dark:text-slate-100">
+              {messages.spec.deploySteps.step3Title}
+            </div>
+            <p className="mt-1.5">{messages.spec.deploySteps.step3Body}</p>
           </div>
         </div>
       </section>

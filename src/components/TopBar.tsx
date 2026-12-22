@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
 import { ViewMode } from '../data/eras';
+import { useI18n } from '../i18n';
 
 interface TopBarProps {
   activeView: ViewMode;
@@ -10,13 +11,6 @@ interface TopBarProps {
   accentInk: string;
 }
 
-const NAV_ITEMS: { id: ViewMode; label: string }[] = [
-  { id: 'lab', label: '皮肤实验室' },
-  { id: 'compare', label: '双栏对比' },
-  { id: 'timeline', label: '时间轴' },
-  { id: 'spec', label: '规范对照' },
-];
-
 export function TopBar({
   activeView,
   onChangeView,
@@ -25,6 +19,14 @@ export function TopBar({
   accentColor,
   accentInk,
 }: TopBarProps) {
+  const { messages } = useI18n();
+  const navItems: { id: ViewMode; label: string }[] = [
+    { id: 'lab', label: messages.nav.lab },
+    { id: 'compare', label: messages.nav.compare },
+    { id: 'timeline', label: messages.nav.timeline },
+    { id: 'spec', label: messages.nav.spec },
+  ];
+
   return (
     <header
       className="sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-300"
@@ -42,12 +44,12 @@ export function TopBar({
           className="cursor-pointer whitespace-nowrap shrink-0 text-left text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          Google UI Archive
+          {messages.common.brand}
         </button>
 
         {/* Zone 2: Four concise single-line navigation links */}
-        <nav aria-label="主导航" className="hidden md:flex items-center gap-7">
-          {NAV_ITEMS.map((item) => {
+        <nav aria-label={messages.nav.ariaLabel} className="hidden md:flex items-center gap-7">
+          {navItems.map((item) => {
             const active = activeView === item.id;
             return (
               <button
@@ -91,7 +93,7 @@ export function TopBar({
             }}
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>导出 Token</span>
+            <span>{messages.common.exportToken}</span>
           </button>
         </div>
       </div>

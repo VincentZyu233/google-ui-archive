@@ -21,6 +21,7 @@ import {
 } from '../data/eras';
 import { ClassicSearchWordmark, EnergyGMark } from './EraGlyphs';
 import { RippleButton } from './RippleSurface';
+import { useI18n } from '../i18n';
 
 export interface SharedWidgetState {
   query: string;
@@ -44,13 +45,7 @@ interface EraWidgetShowcaseProps {
   hideHeaderControls?: boolean;
 }
 
-const SAMPLE_ITEMS = [
-  { id: 'tokens', title: '统一色彩角色与对比度', meta: 'WCAG AA 规范' },
-  { id: 'motion', title: '检查缓动曲线与反馈时长', meta: '200ms 基准' },
-  { id: 'layout', title: '验证宽屏与移动端自适应', meta: '响应式栅格' },
-];
-
-const NAV_TABS = ['探索', '动态', '收藏'];
+const SAMPLE_ITEM_IDS = ['tokens', 'motion', 'layout'] as const;
 
 export function EraWidgetShowcase({
   era,
@@ -63,6 +58,9 @@ export function EraWidgetShowcase({
   compact = false,
   hideHeaderControls = false,
 }: EraWidgetShowcaseProps) {
+  const { messages, format, getEraText } = useI18n();
+  const eraText = getEraText(era.id);
+  const w = messages.widget;
   const effectiveDark = darkMode;
   const palette = getResolvedPalette(era, seedColor, darkMode);
   const [inputFocused, setInputFocused] = useState(false);
@@ -112,9 +110,11 @@ export function EraWidgetShowcase({
     onUpdateState({ fabCount: sharedState.fabCount + 1 });
     if (isEnergy) {
       onChangeEnergyState?.(energyState === 'thinking' ? 'idle' : 'thinking');
-      showToast(energyState === 'thinking' ? '已回到静默待机态' : '已模拟流光推理态');
+      showToast(energyState === 'thinking' ? w.energyIdleToast : w.energyThinkingToast);
     } else {
-      showToast(`已触发 ${era.shortName} 主操作（第 ${sharedState.fabCount + 1} 次）`);
+      showToast(
+        format(w.primaryToast, { era: eraText.shortName, count: sharedState.fabCount + 1 })
+      );
     }
   };
 
@@ -201,7 +201,7 @@ export function EraWidgetShowcase({
                 className="truncate text-sm font-semibold tracking-tight"
                 style={{ color: palette.text }}
               >
-                Design Space
+                {w.energyTitle}
               </span>
             </div>
           ) : (
@@ -214,9 +214,9 @@ export function EraWidgetShowcase({
             >
               {isHolo
                 ? effectiveDark
-                  ? 'ANDROID · HOLO DARK'
-                  : 'ANDROID · HOLO LIGHT'
-                : '设计系统工作台'}
+                  ? w.holoDarkLabel
+                  : w.holoLightLabel
+                : w.workspaceTitle}
             </span>
           )}
         </div>
@@ -235,7 +235,7 @@ export function EraWidgetShowcase({
             <button
               type="button"
               onClick={() => onUpdateState({ notificationsOn: !sharedState.notificationsOn })}
-              aria-label="切换通知开关"
+              aria-label={w.toggleNotifAria}
               className="flex h-8 w-8 cursor-pointer items-center justify-center transition-colors"
               style={{
                 borderRadius: isClassic ? '2px' : isHolo ? '1px' : '9999px',
@@ -336,17 +336,17 @@ export function EraWidgetShowcase({
               onChange={(e) => onUpdateState({ query: e.target.value })}
               placeholder={
                 isClassic
-                  ? '输入关键词进行经典搜索...'
+                  ? w.searchClassicPlaceholder
                   : isEnergy
-                    ? 'Ask anything — 体验流光能量输入态...'
-                    : '搜索组件、设计规范或色彩角色...'
+                    ? w.searchEnergyPlaceholder
+                    : w.searchDefaultPlaceholder
               }
-              aria-label="交互搜索输入框"
+              aria-label={w.searchInputAria}
               className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:opacity-60"
               style={{ color: palette.text }}
             />
             {isEnergy && activeEnergy === 'thinking' ? (
-              <div className="flex items-center gap-0.5 shrink-0 px-1" aria-label="推理中动画">
+              <div className="flex items-center gap-0.5 shrink-0 px-1" aria-label={w.thinkingAria}>
                 {[0, 1, 2].map((idx) => (
                   <span
                     key={idx}
@@ -374,7 +374,7 @@ export function EraWidgetShowcase({
                 onClick={() =>
                   onChangeEnergyState?.(energyState === 'listening' ? 'idle' : 'listening')
                 }
-                aria-label="切换聆听光效"
+                aria-label={w.toggleListeningAria}
                 className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
                   effectiveDark ? 'hover:bg-white/10' : 'hover:bg-slate-900/5'
                 }`}
@@ -414,11 +414,11 @@ export function EraWidgetShowcase({
                 boxShadow: classicBtnShadow,
               }}
             >
-              Google 搜索
+              {w.classicSearchBtn}
             </button>
             <button
               type="button"
-              onClick={() => showToast('已模拟“手气不错”直接跳转')}
+              onClick={() => showToast(w.classicLuckyToast)}
               className="cursor-pointer px-3.5 py-1.5 text-xs font-medium active:translate-y-px"
               style={{
                 background: classicBtnBg,
@@ -428,10 +428,10 @@ export function EraWidgetShowcase({
                 boxShadow: classicBtnShadow,
               }}
             >
-              手气不错
+              {w.classicLuckyBtn}
             </button>
             <span className="ml-auto text-xs underline" style={{ color: classicLink }}>
-              高级搜索
+              {w.classicAdvancedLink}
             </span>
           </div>
         )}
@@ -465,7 +465,13 @@ export function EraWidgetShowcase({
               }}
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isMd1 || isHolo ? 'PRIMARY' : isEnergy ? '触发能量态' : '主要操作'}</span>
+              <span>
+                {isMd1 || isHolo
+                  ? w.primaryBtnClassicOrHolo
+                  : isEnergy
+                    ? w.primaryBtnEnergy
+                    : w.primaryBtnDefault}
+              </span>
             </RippleButton>
 
             <RippleButton
@@ -510,14 +516,14 @@ export function EraWidgetShowcase({
                 fill={sharedState.bookmarked ? 'currentColor' : 'none'}
                 aria-hidden="true"
               />
-              <span>{sharedState.bookmarked ? '已收藏' : '色调按钮'}</span>
+              <span>{sharedState.bookmarked ? w.secondaryBtnSaved : w.secondaryBtnDefault}</span>
             </RippleButton>
 
             <RippleButton
               type="button"
               enabled={era.hasRipple}
               rippleColor={palette.primary}
-              onClick={() => showToast(`已点击 ${era.shortName} 文字按钮`)}
+              onClick={() => showToast(format(w.learnMoreToast, { era: eraText.shortName }))}
               className="px-3 py-2 text-xs font-semibold transition-opacity hover:opacity-80"
               style={{
                 backgroundColor: 'transparent',
@@ -525,7 +531,7 @@ export function EraWidgetShowcase({
                 borderRadius: era.radiusButton,
               }}
             >
-              了解更多
+              {w.learnMore}
             </RippleButton>
           </div>
         )}
@@ -534,7 +540,7 @@ export function EraWidgetShowcase({
         <div
           className="flex items-center"
           role="tablist"
-          aria-label="内容分区"
+          aria-label={w.contentTabsAria}
           style={{
             gap: isExpressive ? '6px' : isClassic ? '4px' : '0px',
             borderBottom: isHolo || isMd1 || isMd2 || isClassic ? `1px solid ${palette.divider}` : 'none',
@@ -543,11 +549,11 @@ export function EraWidgetShowcase({
             padding: isMd3 || isEnergy ? '4px' : '0px',
           }}
         >
-          {NAV_TABS.map((label, idx) => {
+          {w.tabs.map((label, idx) => {
             const active = sharedState.selectedTab === idx;
             return (
               <button
-                key={label}
+                key={idx}
                 type="button"
                 role="tab"
                 aria-selected={active}
@@ -683,10 +689,10 @@ export function EraWidgetShowcase({
                 }}
               >
                 {isClassic
-                  ? 'Google Design · 极简页面结构索引'
+                  ? w.classicCardTitle
                   : isEnergy
-                    ? '协作摘要：已就绪'
-                    : `${NAV_TABS[sharedState.selectedTab]}清单 · 交互标本`}
+                    ? w.energyCardTitle
+                    : format(w.defaultCardTitle, { tab: w.tabs[sharedState.selectedTab] ?? w.tabs[0] })}
               </div>
               {isClassic && (
                 <div className="mt-0.5 text-[11px]" style={{ color: classicUrl }}>
@@ -694,7 +700,7 @@ export function EraWidgetShowcase({
                 </div>
               )}
               <p className="mt-1 text-xs leading-relaxed" style={{ color: palette.textMuted }}>
-                {era.tagline}
+                {eraText.tagline}
               </p>
             </div>
             <div
@@ -739,9 +745,9 @@ export function EraWidgetShowcase({
                         : '9999px',
                 border: isClassic ? `1px solid ${classicBtnBorder}` : 'none',
               }}
-              aria-label="已完成项数"
+              aria-label={w.completedCountAria}
             >
-              {sharedState.checkedIds.length}/{SAMPLE_ITEMS.length}
+              {sharedState.checkedIds.length}/{SAMPLE_ITEM_IDS.length}
             </div>
           </div>
 
@@ -749,13 +755,14 @@ export function EraWidgetShowcase({
             className="flex flex-col divide-y"
             style={{ borderColor: palette.divider }}
           >
-            {SAMPLE_ITEMS.map((item) => {
-              const checked = sharedState.checkedIds.includes(item.id);
+            {SAMPLE_ITEM_IDS.map((itemId) => {
+              const item = w.items[itemId];
+              const checked = sharedState.checkedIds.includes(itemId);
               return (
                 <button
-                  key={item.id}
+                  key={itemId}
                   type="button"
-                  onClick={() => toggleItem(item.id)}
+                  onClick={() => toggleItem(itemId)}
                   className="flex cursor-pointer items-center justify-between gap-3 py-2.5 text-left transition-opacity hover:opacity-85"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -795,13 +802,13 @@ export function EraWidgetShowcase({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-medium" style={{ color: palette.text }}>
-              实时通知开关
+              {w.switchLabel}
             </span>
             <button
               type="button"
               role="switch"
               aria-checked={sharedState.notificationsOn}
-              aria-label="切换实时通知"
+              aria-label={w.switchAria}
               onClick={() => onUpdateState({ notificationsOn: !sharedState.notificationsOn })}
               className="relative flex cursor-pointer items-center transition-colors shrink-0"
               style={{
@@ -862,7 +869,7 @@ export function EraWidgetShowcase({
                   className="w-full text-center text-[10px] font-bold"
                   style={{ color: sharedState.notificationsOn ? classicLink : palette.textMuted }}
                 >
-                  {sharedState.notificationsOn ? '已开启' : '关闭'}
+                  {sharedState.notificationsOn ? w.classicOn : w.classicOff}
                 </span>
               ) : (
                 <span
@@ -899,7 +906,7 @@ export function EraWidgetShowcase({
 
           <div className="flex items-center gap-3">
             <span className="shrink-0 text-xs font-medium" style={{ color: palette.text }}>
-              密度
+              {w.sliderLabel}
             </span>
             <div className="relative flex flex-1 items-center">
               <div
@@ -929,7 +936,7 @@ export function EraWidgetShowcase({
                 max={100}
                 value={sharedState.sliderValue}
                 onChange={(e) => onUpdateState({ sliderValue: Number(e.target.value) })}
-                aria-label="调整数值滑块"
+                aria-label={w.sliderAria}
                 className="era-slider absolute inset-0 h-full w-full opacity-0"
               />
               <span
@@ -999,15 +1006,15 @@ export function EraWidgetShowcase({
       >
         <div className="flex flex-1 items-center justify-around sm:justify-start sm:gap-8">
           {[
-            { icon: Home, label: '首页' },
-            { icon: Compass, label: '发现' },
-            { icon: Mail, label: '消息' },
-            { icon: User, label: '我的' },
+            { icon: Home, label: w.bottomNav[0] },
+            { icon: Compass, label: w.bottomNav[1] },
+            { icon: Mail, label: w.bottomNav[2] },
+            { icon: User, label: w.bottomNav[3] },
           ].map(({ icon: Icon, label }, idx) => {
             const active = idx === sharedState.selectedTab % 4;
             return (
               <button
-                key={label}
+                key={idx}
                 type="button"
                 onClick={() => onUpdateState({ selectedTab: idx % 3 })}
                 className="flex cursor-pointer flex-col items-center justify-center gap-0.5 transition-opacity hover:opacity-90"
@@ -1050,7 +1057,7 @@ export function EraWidgetShowcase({
             type="button"
             enabled={era.hasRipple}
             onClick={handlePrimaryAction}
-            aria-label="悬浮主操作按钮"
+            aria-label={w.fabAria}
             className={`flex shrink-0 items-center justify-center transition-all ${
               isExpressive ? 'expressive-morph-idle -mt-7 h-13 w-13' : isMd1 ? '-mt-9 h-13 w-13' : isMd2 ? 'h-10 px-4 gap-1.5' : 'h-11 w-11'
             }`}
@@ -1097,7 +1104,7 @@ export function EraWidgetShowcase({
             }}
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
-            {isMd2 && <span className="text-xs font-semibold">新建</span>}
+            {isMd2 && <span className="text-xs font-semibold">{w.md2FabLabel}</span>}
           </RippleButton>
         )}
       </div>

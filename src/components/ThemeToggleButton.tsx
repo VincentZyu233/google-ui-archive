@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Monitor, Moon, Sun, Check } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -9,10 +10,10 @@ interface ThemeToggleButtonProps {
   resolvedDark: boolean;
 }
 
-const OPTIONS: { id: ThemeMode; label: string; Icon: typeof Monitor }[] = [
-  { id: 'system', label: '跟随系统', Icon: Monitor },
-  { id: 'light', label: '白天', Icon: Sun },
-  { id: 'dark', label: '黑夜', Icon: Moon },
+const OPTION_ICONS: { id: ThemeMode; Icon: typeof Monitor }[] = [
+  { id: 'system', Icon: Monitor },
+  { id: 'light', Icon: Sun },
+  { id: 'dark', Icon: Moon },
 ];
 
 export function ThemeToggleButton({
@@ -20,10 +21,16 @@ export function ThemeToggleButton({
   onChangeMode,
   resolvedDark,
 }: ThemeToggleButtonProps) {
+  const { messages, format } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const current = OPTIONS.find((item) => item.id === mode) ?? OPTIONS[0];
+  const options = OPTION_ICONS.map((item) => ({
+    ...item,
+    label: messages.theme[item.id],
+  }));
+
+  const current = options.find((item) => item.id === mode) ?? options[0];
   const CurrentIcon = current.Icon;
 
   useEffect(() => {
@@ -45,14 +52,14 @@ export function ThemeToggleButton({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+    <div ref={rootRef} className="relative flex flex-col items-end">
       {open && (
         <div
           role="menu"
-          aria-label="选择外观模式"
-          className="flex w-36 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white/95 p-1 text-stone-800 shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-900/95 dark:text-slate-100"
+          aria-label={messages.theme.menuLabel}
+          className="absolute bottom-12 right-0 flex w-36 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white/95 p-1 text-stone-800 shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-slate-900/95 dark:text-slate-100"
         >
-          {OPTIONS.map(({ id, label, Icon }) => {
+          {options.map(({ id, label, Icon }) => {
             const active = mode === id;
             return (
               <button
@@ -86,7 +93,7 @@ export function ThemeToggleButton({
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`外观模式：${current.label}（点击切换）`}
+        aria-label={format(messages.theme.triggerAria, { label: current.label })}
         className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs font-semibold shadow-md backdrop-blur-md transition-transform duration-150 active:scale-95 ${
           resolvedDark
             ? 'border-white/15 bg-slate-900/90 text-slate-100 hover:bg-slate-800/95'

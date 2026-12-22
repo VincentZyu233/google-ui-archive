@@ -8,6 +8,7 @@ import {
 } from '../data/eras';
 import { EraBadgeGlyph } from './EraGlyphs';
 import { EraWidgetShowcase, SharedWidgetState } from './EraWidgetShowcase';
+import { useI18n } from '../i18n';
 
 interface TimelineViewProps {
   seedColor: DynamicSeedId;
@@ -28,25 +29,27 @@ export function TimelineView({
   onOpenInLab,
   onComparePair,
 }: TimelineViewProps) {
+  const { messages, format, getEraText } = useI18n();
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Exhibition Header */}
       <header className="border-b border-stone-200 pb-8 dark:border-slate-800">
         <p className="text-xs text-stone-500 dark:text-slate-400" style={{ fontFamily: 'var(--font-mono)' }}>
-          Permanent Exhibition · 1998—2026 · 7 Chapters
+          {messages.timeline.kicker}
         </p>
         <h1
           className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-stone-900 dark:text-slate-100 sm:text-5xl"
           style={{ fontFamily: 'var(--font-display)', textWrap: 'balance' }}
         >
-          二十八年 Google 界面演进编年史
+          {messages.timeline.title}
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 dark:text-slate-400 sm:text-base">
-          从 1998 年白底蓝链的效率主义出发，历经全息暗夜、纸墨阴影、主题留白、动态取色与情绪形变，最终步入克制发光的 AI 协作时代。
+          {messages.timeline.description}
         </p>
 
         {/* Horizontal Era Jump Rail */}
-        <nav aria-label="年代快速跳转" className="mt-7 flex items-center gap-2 overflow-x-auto pb-1">
+        <nav aria-label={messages.timeline.jumpAria} className="mt-7 flex items-center gap-2 overflow-x-auto pb-1">
           {ERAS.map((era) => (
             <a
               key={era.id}
@@ -56,7 +59,7 @@ export function TimelineView({
               <span className="mr-1.5 tabular-nums text-stone-400 dark:text-slate-500" style={{ fontFamily: 'var(--font-mono)' }}>
                 0{era.index}
               </span>
-              {era.shortName}
+              {getEraText(era.id).shortName}
             </a>
           ))}
         </nav>
@@ -66,7 +69,9 @@ export function TimelineView({
       <div className="divide-y divide-stone-200 dark:divide-slate-800">
         {ERAS.map((era, idx) => {
           const palette = getResolvedPalette(era, seedColor, darkMode);
+          const eraText = getEraText(era.id);
           const nextCompareTarget = ERAS[(idx + 1) % ERAS.length];
+          const nextTargetText = getEraText(nextCompareTarget.id);
 
           return (
             <article
@@ -93,37 +98,39 @@ export function TimelineView({
                     className="text-3xl font-semibold tracking-tight text-stone-900 dark:text-slate-100"
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
-                    {era.name}
+                    {eraText.name}
                   </h2>
-                  <p className="mt-1.5 text-xs text-stone-500 dark:text-slate-400">{era.englishName}</p>
+                  <p className="mt-1.5 text-xs text-stone-500 dark:text-slate-400">{eraText.englishName}</p>
                 </div>
 
                 <p className="max-w-prose text-sm leading-relaxed text-stone-700 dark:text-slate-300">
-                  {era.history}
+                  {eraText.history}
                 </p>
 
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-stone-200 pt-5 text-xs dark:border-slate-800">
                   <div>
-                    <dt className="text-stone-400 dark:text-slate-500">核心隐喻</dt>
-                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{era.metaphor}</dd>
+                    <dt className="text-stone-400 dark:text-slate-500">{messages.timeline.metaMetaphor}</dt>
+                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{eraText.metaphor}</dd>
                   </div>
                   <div>
-                    <dt className="text-stone-400 dark:text-slate-500">代表里程碑</dt>
-                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{era.keyMilestone}</dd>
+                    <dt className="text-stone-400 dark:text-slate-500">{messages.timeline.metaMilestone}</dt>
+                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{eraText.keyMilestone}</dd>
                   </div>
                   <div>
-                    <dt className="text-stone-400 dark:text-slate-500">圆角基准</dt>
-                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{era.radiusLabel}</dd>
+                    <dt className="text-stone-400 dark:text-slate-500">{messages.timeline.metaRadius}</dt>
+                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{eraText.radiusLabel}</dd>
                   </div>
                   <div>
-                    <dt className="text-stone-400 dark:text-slate-500">动效曲线</dt>
-                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{era.motionLabel}</dd>
+                    <dt className="text-stone-400 dark:text-slate-500">{messages.timeline.metaMotion}</dt>
+                    <dd className="mt-1 font-medium text-stone-900 dark:text-slate-100">{eraText.motionLabel}</dd>
                   </div>
                 </dl>
 
                 {/* Signature Palette Bar */}
                 <div>
-                  <div className="mb-2 text-[11px] text-stone-400 dark:text-slate-500">标志性配色谱带</div>
+                  <div className="mb-2 text-[11px] text-stone-400 dark:text-slate-500">
+                    {messages.timeline.paletteLabel}
+                  </div>
                   <div className="flex h-6 w-full overflow-hidden rounded-md border border-stone-200 dark:border-slate-700">
                     {palette.swatches.map((sw) => (
                       <div
@@ -143,7 +150,7 @@ export function TimelineView({
                     onClick={() => onOpenInLab(era.id)}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-85 dark:bg-slate-100 dark:text-slate-950"
                   >
-                    <span>进入全站皮肤体验</span>
+                    <span>{messages.timeline.openLab}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   <button
@@ -151,16 +158,16 @@ export function TimelineView({
                     onClick={() => onComparePair(era.id, nextCompareTarget.id)}
                     className="cursor-pointer rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-800 transition-colors hover:bg-stone-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
-                    与 {nextCompareTarget.shortName} 对比
+                    {format(messages.timeline.compareWith, { name: nextTargetText.shortName })}
                   </button>
                 </div>
               </div>
 
               {/* Right Live Interactive Specimen */}
               <div className="lg:col-span-7">
-                <div className="mb-2.5 flex items-center justify-between text-xs text-stone-500 dark:text-slate-400">
-                  <span>Fig. 0{era.index} — 实时交互微件展品</span>
-                  <span>{era.signatureComponents.join(' · ')}</span>
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-slate-400">
+                  <span>{format(messages.timeline.figPrefix, { index: era.index })}</span>
+                  <span>{eraText.signatureComponents.join(' · ')}</span>
                 </div>
                 <EraWidgetShowcase
                   era={era}
