@@ -8,10 +8,16 @@
   <img src="https://img.shields.io/badge/Google-4285F4?style=flat-square&logo=google&logoColor=white" alt="Google" />
   <img src="https://img.shields.io/badge/Gemini_Helium-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini Helium" />
   <img src="https://img.shields.io/badge/Built_in-Google_AI_Studio-1A73E8?style=flat-square&logo=google&logoColor=white" alt="Google AI Studio" />
+</p>
+
+<p>
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=111827" alt="React 19" />
   <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A522-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 22" />
+</p>
+
+<p>
   <img src="https://img.shields.io/badge/Deploy-GitHub_Pages-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub Pages" />
 </p>
 
