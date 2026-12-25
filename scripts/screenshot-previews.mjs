@@ -402,9 +402,32 @@ async function capture({ cdp, sessionId, url, era, theme, width, height, outDir,
   await waitForPage(cdp, sessionId);
   await sleep(settle);
 
+  const clip = await cdp
+    .send(
+      'Runtime.evaluate',
+      {
+        expression: `(() => {
+          const el = document.querySelector('[data-preview-target="showcase"]');
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return {
+            x: Math.max(0, Math.round(r.left + window.scrollX)),
+            y: Math.max(0, Math.round(r.top + window.scrollY)),
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+          };
+        })()`,
+        returnByValue: true,
+      },
+      sessionId,
+    )
+    .then((result) => result?.result?.value ?? null);
+
   const shot = await cdp.send(
     'Page.captureScreenshot',
-    { format: 'png', fromSurface: true, captureBeyondViewport: false },
+    clip && clip.width > 0 && clip.height > 0
+      ? { format: 'png', fromSurface: true, captureBeyondViewport: true, clip: { ...clip, scale: 1 } }
+      : { format: 'png', fromSurface: true, captureBeyondViewport: false },
     sessionId,
   );
   const filename = `${era.slug}-${theme}.png`;

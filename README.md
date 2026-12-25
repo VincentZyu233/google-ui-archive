@@ -35,17 +35,49 @@
 
 ## 🖼️ 七代风格预览（白天 / 黑夜）
 
-> 所有预览图由 [`scripts/screenshot-previews.mjs`](scripts/screenshot-previews.mjs) 自动截取，共 14 张（7 代 × 白天/黑夜）。
+> 所有预览图由 [`scripts/screenshot-previews.mjs`](scripts/screenshot-previews.mjs) 自动截取右侧交互沙盒，共 14 张（7 代 × 白天/黑夜）。
 
-| # | 时代 | ☀️ 白天 | 🌙 黑夜 |
-| :---: | :--- | :---: | :---: |
-| 01 | Early Classic | <img src="preview/01-classic-light.png" width="420" alt="Early Classic light" /> | <img src="preview/01-classic-dark.png" width="420" alt="Early Classic dark" /> |
-| 02 | Holo | <img src="preview/02-holo-light.png" width="420" alt="Holo light" /> | <img src="preview/02-holo-dark.png" width="420" alt="Holo dark" /> |
-| 03 | Material Design 1 | <img src="preview/03-material-1-light.png" width="420" alt="Material Design 1 light" /> | <img src="preview/03-material-1-dark.png" width="420" alt="Material Design 1 dark" /> |
-| 04 | Material Design 2 | <img src="preview/04-material-2-light.png" width="420" alt="Material Design 2 light" /> | <img src="preview/04-material-2-dark.png" width="420" alt="Material Design 2 dark" /> |
-| 05 | Material 3 / You | <img src="preview/05-material-3-light.png" width="420" alt="Material 3 light" /> | <img src="preview/05-material-3-dark.png" width="420" alt="Material 3 dark" /> |
-| 06 | Material 3 Expressive | <img src="preview/06-material-3-expressive-light.png" width="420" alt="Material 3 Expressive light" /> | <img src="preview/06-material-3-expressive-dark.png" width="420" alt="Material 3 Expressive dark" /> |
-| 07 | AI Era “Energy” | <img src="preview/07-ai-energy-light.png" width="420" alt="AI Era Energy light" /> | <img src="preview/07-ai-energy-dark.png" width="420" alt="AI Era Energy dark" /> |
+> ↓ **01 · Early Classic**（1998–2011）· 纯白纸面与蓝链索引 — 白底极简搜索、高对比蓝链、轻拟物斜角按钮
+
+![Early Classic · 白天](preview/01-classic-light.png)
+
+![Early Classic · 黑夜](preview/01-classic-dark.png)
+
+> ↓ **02 · Holo**（2011–2014）· 炭黑底色与电光蓝 — 炭黑底色、Holo Blue (`#33B5E5`) 电光蓝、直角细线
+
+![Holo · 白天](preview/02-holo-light.png)
+
+![Holo · 黑夜](preview/02-holo-dark.png)
+
+> ↓ **03 · Material Design 1**（2014–2017）· 量子纸墨与真实 Z 轴 — 纸墨层级阴影、高饱和撞色、圆形 FAB 与水波纹
+
+![Material Design 1 · 白天](preview/03-material-1-light.png)
+
+![Material Design 1 · 黑夜](preview/03-material-1-dark.png)
+
+> ↓ **04 · Material Design 2**（2018–2021）· 留白与 1px 圆角描边 — 大面积留白、1px 圆角描边卡片、Google Blue
+
+![Material Design 2 · 白天](preview/04-material-2-light.png)
+
+![Material Design 2 · 黑夜](preview/04-material-2-dark.png)
+
+> ↓ **05 · Material 3 / You**（2021–2024）· 因人而异的色调容器 — 动态取色种子、色调层次替代重阴影、全胶囊按钮
+
+![Material 3 / You · 白天](preview/05-material-3-light.png)
+
+![Material 3 / You · 黑夜](preview/05-material-3-dark.png)
+
+> ↓ **06 · Material 3 Expressive**（2025–2026）· 动态形变与弹性曲线 — 动态形变（Shape Morphing）、弹性曲线、强对比排版
+
+![Material 3 Expressive · 白天](preview/06-material-3-expressive-light.png)
+
+![Material 3 Expressive · 黑夜](preview/06-material-3-expressive-dark.png)
+
+> ↓ **07 · AI Era “Energy”**（2026–）· 克制幕后与光感能量 — 克制分层、流光渐变边框 `Ask Anything` 三态反馈
+
+![AI Era “Energy” · 白天](preview/07-ai-energy-light.png)
+
+![AI Era “Energy” · 黑夜](preview/07-ai-energy-dark.png)
 
 ## 🧭 核心模式
 

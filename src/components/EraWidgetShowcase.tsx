@@ -120,6 +120,7 @@ export function EraWidgetShowcase({
 
   return (
     <div
+      data-preview-target="showcase"
       className="relative flex flex-col justify-between overflow-hidden transition-colors"
       style={{
         fontFamily: era.widgetFontFamily,
