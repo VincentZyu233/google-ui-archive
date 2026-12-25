@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download, Github } from 'lucide-react';
 import { ViewMode } from '../data/eras';
 import { useI18n } from '../i18n';
 
@@ -37,15 +37,32 @@ export function TopBar({
       }}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-line brand wordmark */}
-        <button
-          type="button"
-          onClick={() => onChangeView('lab')}
-          className="cursor-pointer whitespace-nowrap shrink-0 text-left text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          {messages.common.brand}
-        </button>
+        {/* Zone 1: GitHub link + single-line brand wordmark */}
+        <div className="flex items-center gap-3 shrink-0">
+          <a
+            href="https://github.com/SomeVincentZyuMaths/google-ui-archive"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-opacity hover:opacity-80"
+            style={{
+              borderColor: darkSurface ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+              color: darkSurface ? '#F3F4F6' : '#111827',
+            }}
+          >
+            <Github className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href="https://github.com/SomeVincentZyuMaths/google-ui-archive"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-nowrap shrink-0 cursor-pointer text-left text-lg font-semibold tracking-tight transition-opacity hover:opacity-80"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {messages.common.brand}
+          </a>
+        </div>
 
         {/* Zone 2: Four concise single-line navigation links */}
         <nav aria-label={messages.nav.ariaLabel} className="hidden md:flex items-center gap-7">
