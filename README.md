@@ -32,6 +32,20 @@
 | `EXH. 06` | Material 3 Expressive | 2025–2026 | 动态形变（Shape Morphing）、弹性曲线、强对比排版 |
 | `EXH. 07` | AI Era “Energy” | 2026– | 克制分层、流光渐变边框 `Ask Anything` 三态反馈 |
 
+## 🖼️ 七代风格预览（白天 / 黑夜）
+
+> 所有预览图由 [`scripts/screenshot-previews.mjs`](scripts/screenshot-previews.mjs) 自动截取，共 14 张（7 代 × 白天/黑夜）。
+
+| # | 时代 | ☀️ 白天 | 🌙 黑夜 |
+| :---: | :--- | :---: | :---: |
+| 01 | Early Classic | <img src="preview/01-classic-light.png" width="420" alt="Early Classic light" /> | <img src="preview/01-classic-dark.png" width="420" alt="Early Classic dark" /> |
+| 02 | Holo | <img src="preview/02-holo-light.png" width="420" alt="Holo light" /> | <img src="preview/02-holo-dark.png" width="420" alt="Holo dark" /> |
+| 03 | Material Design 1 | <img src="preview/03-material-1-light.png" width="420" alt="Material Design 1 light" /> | <img src="preview/03-material-1-dark.png" width="420" alt="Material Design 1 dark" /> |
+| 04 | Material Design 2 | <img src="preview/04-material-2-light.png" width="420" alt="Material Design 2 light" /> | <img src="preview/04-material-2-dark.png" width="420" alt="Material Design 2 dark" /> |
+| 05 | Material 3 / You | <img src="preview/05-material-3-light.png" width="420" alt="Material 3 light" /> | <img src="preview/05-material-3-dark.png" width="420" alt="Material 3 dark" /> |
+| 06 | Material 3 Expressive | <img src="preview/06-material-3-expressive-light.png" width="420" alt="Material 3 Expressive light" /> | <img src="preview/06-material-3-expressive-dark.png" width="420" alt="Material 3 Expressive dark" /> |
+| 07 | AI Era “Energy” | <img src="preview/07-ai-energy-light.png" width="420" alt="AI Era Energy light" /> | <img src="preview/07-ai-energy-dark.png" width="420" alt="AI Era Energy dark" /> |
+
 ## 🧭 核心模式
 
 - **实时皮肤实验室**：一键切换全部 7 代皮肤与可交互组件沙盒（含 M3 动态取色种子、Shape Morphing 形变、AI Energy 三态流光演示）。
@@ -42,7 +56,7 @@
 
 ## 🛠️ 技术栈与环境要求
 
-- **Node.js**：`>= 20`（GitHub Actions 部署工作流使用 Node.js 20）
+- **Node.js**：`>= 22`（GitHub Actions 部署工作流使用 Node.js 22，预览截图为原生的 Chrome DevTools 协议脚本，无额外依赖）
 - **前端框架**：React 19 + TypeScript + Vite 8
 - **样式与动效**：Tailwind CSS v4（纯 CSS 合成层动效与 `prefers-reduced-motion` 支持）
 - **图标库**：Lucide React + 自定义时代内联 SVG
@@ -61,6 +75,19 @@ npm run lint
 
 # 构建生产静态产物（输出至 dist/，已配置相对路径 base: './'）
 npm run build
+
+# 重新生成 14 张预览截图（自动寻找本机 Chrome / Chromium / Edge）
+npm run previews
+```
+
+预览脚本会按操作系统自动探测常见浏览器默认安装路径（Windows / Linux / macOS 的 Chrome、Chromium、Edge、Brave），也可以用 `--browser <path>` 或环境变量 `CHROME_PATH` 手动指定：
+
+```bash
+# 指定浏览器路径（示例：Linux）
+node scripts/screenshot-previews.mjs --browser /usr/bin/chromium --build
+
+# 直接截取线上已部署站点
+node scripts/screenshot-previews.mjs --url https://somevincentzyumaths.github.io/google-ui-archive/
 ```
 
 ## 🌐 部署至 GitHub Pages
